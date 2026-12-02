@@ -96,6 +96,12 @@ def url_do_video(arquivo: str, drive_id: str = "") -> str:
         if not drive_id:
             raise
         trazer_do_drive(arquivo, drive_id)
+        for _ in range(24):  # o link novo pode levar alguns segundos para aparecer
+            time.sleep(5)
+            try:
+                return _url_do_video(arquivo)
+            except VideoAusente:
+                pass
         return _url_do_video(arquivo)
 
 

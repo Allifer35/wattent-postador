@@ -3,3 +3,4 @@
 contas.json
 __pycache__/
 login-github.ps1
+publicar-no-github.ps1

@@ -205,5 +205,30 @@ def main() -> int:
     return 1 if falhas else 0
 
 
+def pendentes() -> int:
+    """Quantos posts ainda faltam (futuros ou dentro da janela de atraso)."""
+    estado = json.loads(ESTADO.read_text(encoding="utf-8")) if ESTADO.exists() else {}
+    agora = datetime.now(FUSO)
+    n = 0
+    with AGENDA.open(encoding="utf-8-sig", newline="") as f:
+        for linha in csv.DictReader(f):
+            q, c, v = (linha.get("quando") or "").strip(), (linha.get("conta") or "").strip().lstrip("@"), (linha.get("video") or "").strip()
+            if not q or not c or not v:
+                continue
+            reg = estado.get(f"{q}|{c}|{v}", {})
+            if reg.get("media_id") or reg.get("tentativas", 0) >= MAX_TENTATIVAS:
+                continue
+            try:
+                quando = datetime.strptime(q, "%Y-%m-%d %H:%M").replace(tzinfo=FUSO)
+            except ValueError:
+                continue
+            if agora - quando <= JANELA_ATRASO:
+                n += 1
+    return n
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--pendentes":
+        print(pendentes())
+        sys.exit(0)
     sys.exit(main())

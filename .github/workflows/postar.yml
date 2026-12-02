@@ -1,0 +1,39 @@
+name: Postar Reels agendados
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # a cada 15 minutos (o GitHub pode atrasar alguns minutos)
+  workflow_dispatch: {}        # botao "Run workflow" para rodar na hora
+  push:
+    paths: ["agenda.csv"]      # roda tambem quando a agenda muda
+
+concurrency:
+  group: postador
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  postar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publicar o que estiver na hora
+        env:
+          CONTAS_JSON: ${{ secrets.CONTAS_JSON }}
+        run: python3 postar.py
+
+      - name: Salvar o que foi publicado
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain publicados.json)" ]; then
+            git config user.name "postador-bot"
+            git config user.email "postador-bot@users.noreply.github.com"
+            git add publicados.json
+            git commit -m "Atualiza publicados [skip ci]"
+            git pull --rebase
+            git push
+          fi

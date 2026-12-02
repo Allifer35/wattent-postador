@@ -1,0 +1,5 @@
+*.mp4
+*.mov
+contas.json
+__pycache__/
+login-github.ps1

@@ -24,6 +24,7 @@ jobs:
       - name: Publicar o que estiver na hora
         env:
           CONTAS_JSON: ${{ secrets.CONTAS_JSON }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 postar.py
 
       - name: Salvar o que foi publicado

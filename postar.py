@@ -60,7 +60,46 @@ class SemRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def url_do_video(arquivo: str) -> str:
+class VideoAusente(RuntimeError):
+    pass
+
+
+def gh_api(method: str, url: str, data: bytes | None = None, ctype: str = "application/json") -> dict:
+    req = urllib.request.Request(url, data=data, method=method, headers={
+        "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+        "Accept": "application/vnd.github+json",
+        "Content-Type": ctype,
+    })
+    with urllib.request.urlopen(req, timeout=600) as resp:
+        return json.loads(resp.read() or b"{}")
+
+
+def trazer_do_drive(arquivo: str, drive_id: str) -> None:
+    """Baixa o video do Google Drive (pasta com link publico) e anexa na Release 'videos'."""
+    log(f"  baixando do Drive ({drive_id})")
+    url = f"https://drive.usercontent.google.com/download?id={drive_id}&export=download&confirm=t"
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=600) as resp:
+        dados = resp.read()
+    if len(dados) < 500_000 or dados[4:8] != b"ftyp":
+        raise RuntimeError("O Drive nao entregou o video (confira se a pasta continua com link publico).")
+    repo = os.environ["GITHUB_REPOSITORY"]
+    rel = gh_api("GET", f"https://api.github.com/repos/{repo}/releases/tags/{TAG_VIDEOS}")
+    log(f"  enviando para a Release ({len(dados) // 1_000_000} MB)")
+    gh_api("POST", f"https://uploads.github.com/repos/{repo}/releases/{rel['id']}/assets?name={urllib.parse.quote(arquivo)}",
+           data=dados, ctype="video/mp4")
+
+
+def url_do_video(arquivo: str, drive_id: str = "") -> str:
+    try:
+        return _url_do_video(arquivo)
+    except VideoAusente:
+        if not drive_id:
+            raise
+        trazer_do_drive(arquivo, drive_id)
+        return _url_do_video(arquivo)
+
+
+def _url_do_video(arquivo: str) -> str:
     """URL publica final (sem redirecionamento) do video na Release 'videos'."""
     repo = os.environ["GITHUB_REPOSITORY"]
     url = f"https://github.com/{repo}/releases/download/{TAG_VIDEOS}/{urllib.parse.quote(arquivo)}"
@@ -76,14 +115,14 @@ def url_do_video(arquivo: str) -> str:
                 url = e.headers["Location"]
                 continue
             if e.code == 404:
-                raise RuntimeError(f"Video '{arquivo}' nao encontrado na Release '{TAG_VIDEOS}'.") from None
+                raise VideoAusente(f"Video '{arquivo}' nao encontrado na Release '{TAG_VIDEOS}'.") from None
             raise RuntimeError(f"Erro {e.code} ao achar o video '{arquivo}'.") from None
     return url
 
 
-def publicar(conta: dict, arquivo: str, legenda: str) -> str:
+def publicar(conta: dict, arquivo: str, legenda: str, drive_id: str = "") -> str:
     ig, token = conta["ig_id"], conta["token"]
-    video = url_do_video(arquivo)
+    video = url_do_video(arquivo, drive_id)
     log(f"  criando container ({arquivo})")
     cont = graph("POST", f"{ig}/media", {
         "media_type": "REELS",
@@ -143,7 +182,7 @@ def main() -> int:
             if nome not in contas:
                 raise RuntimeError(f"Conta '{nome}' nao esta no segredo CONTAS_JSON.")
             legenda = (LEGENDAS / leg_arq).read_text(encoding="utf-8").strip() if leg_arq else ""
-            media_id = publicar(contas[nome], arquivo, legenda)
+            media_id = publicar(contas[nome], arquivo, legenda, (linha.get("drive") or "").strip())
             estado[chave] = {"media_id": media_id, "publicado_em": datetime.now(FUSO).isoformat(timespec="seconds")}
             log(f"  OK! publicado (id {media_id})")
         except Exception as e:  # noqa: BLE001

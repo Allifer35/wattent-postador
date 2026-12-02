@@ -2,5 +2,17 @@
   "2026-12-02 08:39|wattentia|Wattent-IA-Mid-Appointment-EN-Reels.mp4": {
     "media_id": "18275894743306898",
     "publicado_em": "2026-12-02T08:41:12-03:00"
+  },
+  "2026-12-02 10:18|wattentia|EN-01-barbearia.mp4": {
+    "tentativas": 1,
+    "ultimo_erro": "Video 'EN-01-barbearia.mp4' nao encontrado na Release 'videos'."
+  },
+  "2026-12-02 10:18|wattentia_br|BR-01-barbearia.mp4": {
+    "media_id": "18123525919760515",
+    "publicado_em": "2026-12-02T10:19:31-03:00"
+  },
+  "2026-12-02 10:18|wattentia_es|ES-01-barbearia.mp4": {
+    "tentativas": 1,
+    "ultimo_erro": "Video 'ES-01-barbearia.mp4' nao encontrado na Release 'videos'."
   }
 }

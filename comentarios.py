@@ -50,7 +50,8 @@ def paginas(path, token, **params):
 
 
 def contas():
-    return json.load(open(CONTAS, encoding="utf-8"))
+    todas = json.load(open(CONTAS, encoding="utf-8"))
+    return {n: c for n, c in todas.items() if n in IDIOMA}  # so os 3 perfis da Wattent
 
 
 def listar(dias=14):

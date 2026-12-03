@@ -60,8 +60,7 @@ def main() -> None:
     with (RAIZ / "agenda.csv").open(encoding="utf-8", newline="") as f:
         antigas = [r for r in csv.reader(f) if not (len(r) > 3 and r[3].startswith("historias/"))]
     with (RAIZ / "agenda.csv").open("w", encoding="utf-8", newline="") as f:
-        csv.writer(f, lineterminator="
-").writerows(antigas + linhas)
+        csv.writer(f, lineterminator="\n").writerows(antigas + linhas)
     with (RAIZ / "ordem_upload.txt").open("w", encoding="utf-8") as f:
         for q, c, v, _, _ in linhas:
             lang = {"wattentia_br": "PT", "wattentia": "EN", "wattentia_es": "ES"}[c]

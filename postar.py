@@ -191,6 +191,10 @@ def main() -> int:
             media_id = publicar(contas[nome], arquivo, legenda, (linha.get("drive") or "").strip())
             estado[chave] = {"media_id": media_id, "publicado_em": datetime.now(FUSO).isoformat(timespec="seconds")}
             log(f"  OK! publicado (id {media_id})")
+        except VideoAusente:
+            # video ainda subindo para a Release: espera o proximo ciclo sem gastar tentativa
+            log("  video ainda nao chegou na Release, tento no proximo ciclo")
+            continue
         except Exception as e:  # noqa: BLE001
             falhas += 1
             reg["tentativas"] = reg.get("tentativas", 0) + 1

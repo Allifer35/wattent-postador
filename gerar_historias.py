@@ -1,9 +1,9 @@
 """Gera legendas + agenda para os 72 videos de 'Videos Historias' (Barbearia/Salao/Clinica).
 
-Uso: python gerar_historias.py "2026-12-03 08:00"
+Uso: python gerar_historias.py "2026-12-03 08:00" [minutos_entre_posts]
 - Texto de cada legenda vem de 'Videos Historias/Legendas Instagram.md'
 - Acrescenta localizacao (📍) e hashtags de publico amplo (mulheres/homens)
-- Um post a cada 20 min por perfil, os 3 perfis em paralelo, nichos intercalados
+- Um post a cada N min (padrao 20) por perfil, os 3 perfis em paralelo, nichos intercalados
 """
 import csv
 import re
@@ -42,6 +42,7 @@ def ler_legendas() -> dict:
 
 def main() -> None:
     inicio = datetime.strptime(sys.argv[1], "%Y-%m-%d %H:%M")
+    passo = int(sys.argv[2]) if len(sys.argv) > 2 else 20
     textos = ler_legendas()
     SAIDA.mkdir(parents=True, exist_ok=True)
     linhas = []
@@ -52,12 +53,15 @@ def main() -> None:
             texto = textos[video.name]  # KeyError = video sem legenda no .md
             leg = SAIDA / (video.stem + ".txt")
             leg.write_text(f"{texto}\n\n{LOCAL[lang]}\n\n{TAGS[(lang, nicho)]}\n", encoding="utf-8")
-            quando = inicio + timedelta(minutes=20 * k)
+            quando = inicio + timedelta(minutes=passo * k)
             linhas.append([quando.strftime("%Y-%m-%d %H:%M"), CONTA[lang], video.name,
                            f"historias/{leg.name}", ""])
     linhas.sort()
-    with (RAIZ / "agenda.csv").open("a", encoding="utf-8", newline="") as f:
-        csv.writer(f).writerows(linhas)
+    with (RAIZ / "agenda.csv").open(encoding="utf-8", newline="") as f:
+        antigas = [r for r in csv.reader(f) if not (len(r) > 3 and r[3].startswith("historias/"))]
+    with (RAIZ / "agenda.csv").open("w", encoding="utf-8", newline="") as f:
+        csv.writer(f, lineterminator="
+").writerows(antigas + linhas)
     with (RAIZ / "ordem_upload.txt").open("w", encoding="utf-8") as f:
         for q, c, v, _, _ in linhas:
             lang = {"wattentia_br": "PT", "wattentia": "EN", "wattentia_es": "ES"}[c]

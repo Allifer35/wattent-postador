@@ -20,9 +20,9 @@ PREFIXO = "Fabrica-"
 CONTA = {"PT": "wattentia_br", "EN": "wattentia", "ES": "wattentia_es"}
 LOCAL = {"PT": "📍 Brasil", "EN": "📍 United States", "ES": "📍 España"}
 CTA = {
-    "PT": "👉 Chama a gente no direct ou acesse wattentia.org",
-    "EN": "👉 Send us a DM or visit wattentia.org",
-    "ES": "👉 Escríbenos por DM o visita wattentia.org",
+    "PT": "👉 Chama a gente no direct ou acesse site.wattentia.org",
+    "EN": "👉 Send us a DM or visit site.wattentia.org",
+    "ES": "👉 Escríbenos por DM o visita site.wattentia.org",
 }
 CORPO = {
     "PT": [

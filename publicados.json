@@ -950,5 +950,17 @@
   "2026-12-06 15:30|wattentia_es|Fabrica-Wattent-IA-Clinica-02-Dr-Paulo-ES.mp4": {
     "media_id": "17901183636654730",
     "publicado_em": "2026-12-06T15:33:52-03:00"
+  },
+  "2026-12-06 16:00|wattentia|Fabrica-Wattent-IA-Barbearia-03-Leo-EN.mp4": {
+    "tentativas": 1,
+    "ultimo_erro": "Instagram recusou o video: Error: Media upload has failed with error code 2207082"
+  },
+  "2026-12-06 16:00|wattentia_br|Fabrica-Wattent-IA-Barbearia-03-Leo-PT.mp4": {
+    "media_id": "17970879354218438",
+    "publicado_em": "2026-12-06T16:01:10-03:00"
+  },
+  "2026-12-06 16:00|wattentia_es|Fabrica-Wattent-IA-Barbearia-03-Leo-ES.mp4": {
+    "media_id": "18477913057143601",
+    "publicado_em": "2026-12-06T16:02:21-03:00"
   }
 }
